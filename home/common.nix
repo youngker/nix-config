@@ -8,7 +8,7 @@
 {
   home = {
     username = "${outputs.user.name}";
-    stateVersion = "26.05";
+    stateVersion = "26.11";
   };
 
   modules = {
@@ -43,7 +43,7 @@
       ocaml.enable = true;
       python.enable = true;
       rust.enable = true;
-      texlive.enable = true;
+      texlive.enable = false;
     };
   };
 }

@@ -32,7 +32,6 @@ pkgs: epkgs: with epkgs; [
   expand-region
   flx-ido
   flymake
-  flymake-diagnostic-at-point
   go-eldoc
   go-mode
   google-c-style

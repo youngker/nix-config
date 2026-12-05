@@ -23,7 +23,7 @@ in
       cachix
       ghc
       haskellPackages.haskell-language-server
-      haskellPackages.hoogle
+#      haskellPackages.hoogle
       stack
     ];
   };

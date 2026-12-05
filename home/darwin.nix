@@ -22,6 +22,10 @@
   };
 
   modules = {
+    services = {
+      emacs.enable = true;
+    };
+
     darwin = {
       amethyst.enable = true;
       darwin-settings.enable = true;

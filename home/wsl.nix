@@ -9,7 +9,7 @@
   home = {
     homeDirectory = "/home/${outputs.user.name}";
     username = "${outputs.user.name}";
-    stateVersion = "26.05";
+    stateVersion = "26.11";
   };
 
   modules = {
