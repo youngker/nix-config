@@ -19,7 +19,7 @@ in
 
   config = mkIf cfg.enable {
     home.packages = with pkgs; [
-      erlang
+      beamPackages.erlang
       rebar3
       erlang-language-platform
     ];

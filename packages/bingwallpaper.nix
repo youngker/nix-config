@@ -25,7 +25,7 @@ rustPlatform.buildRustPackage rec {
   buildInputs = [
     openssl
   ]
-  ++ (lib.optionals pkgs.stdenv.isDarwin [ ]);
+  ++ (lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ ]);
 
   cargoHash = "sha256-aF4DMV4v8UMG7S5bm7lrW6wha/E0X2M3l+pGQjJRNkM=";
 }

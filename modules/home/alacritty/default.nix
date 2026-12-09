@@ -8,7 +8,7 @@
 with lib;
 let
   inherit (lib) optionals optionalAttrs;
-  inherit (pkgs.stdenv) isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
   cfg = config.modules.apps.alacritty;
 in
 {

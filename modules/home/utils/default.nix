@@ -77,7 +77,7 @@ in
         zoekt
         unstable.tgrep
       ]
-      ++ pkgs.lib.optionals (!pkgs.stdenv.isAarch64) [
+      ++ pkgs.lib.optionals (!pkgs.stdenv.hostPlatform.isAarch64) [
         spotify
       ];
   };

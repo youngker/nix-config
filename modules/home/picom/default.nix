@@ -18,7 +18,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    services.picom = optionalAttrs pkgs.stdenv.isLinux {
+    services.picom = optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       enable = true;
       fade = true;
       fadeDelta = 5;
