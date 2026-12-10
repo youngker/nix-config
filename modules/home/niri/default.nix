@@ -22,6 +22,7 @@ in
       packages = with pkgs; [
         sddm-astronaut
         swaybg
+        swaylock
         xwayland-satellite
       ];
     };
@@ -45,12 +46,15 @@ in
                   // For example:
                   // layout "us,ru"
                   // options "grp:win_space_toggle,compose:ralt,ctrl:nocaps"
+                  options "caps:ctrl_modifier"
 
                   // If this section is empty, niri will fetch xkb settings
                   // from org.freedesktop.locale1. You can control these using
                   // localectl set-x11-keymap.
               }
 
+              repeat-delay 250
+              repeat-rate 30
               // Enable numlock on startup, omitting this setting disables it.
               numlock
           }

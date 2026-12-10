@@ -20,7 +20,7 @@ in
   config = mkIf cfg.enable {
     programs.rofi = {
       enable = true;
-      cycle = true;
+      settings.cycle = true;
       theme = builtins.toString (
         pkgs.writeText "rofi-theme" ''
           * {

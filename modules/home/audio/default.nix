@@ -28,8 +28,6 @@ in
       hydrogen
       lmms
       musescore
-      patchage
-      patchage
       pavucontrol
       pulseaudio # only pactl
       qsynth

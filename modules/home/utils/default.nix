@@ -72,6 +72,8 @@ in
         universal-ctags
         unrar
         unzip
+        usbutils
+        net-tools
         wget
         xclip
         zoekt
