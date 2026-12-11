@@ -14,6 +14,7 @@
   modules = {
     apps = {
       alacritty.enable = true;
+      ghostty.enable = true;
       bash.enable = true;
       bingwallpaper.enable = true;
       fzf.enable = true;

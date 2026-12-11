@@ -20,7 +20,7 @@ in
   config = mkIf cfg.enable {
     programs.emacs = {
       enable = true;
-#      package = pkgs.emacs-unstable-pgtk;
+      #      package = pkgs.emacs-unstable-pgtk;
       package = pkgs.emacs-pgtk;
       extraPackages = import ./emacs-extra-package.nix pkgs;
     };
