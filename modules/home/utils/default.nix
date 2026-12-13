@@ -53,7 +53,7 @@ in
         mdbook
         more
         ncftp
-        ncurses
+        # ncurses
         new-codesearch
         nixfmt
         nixpkgs-fmt

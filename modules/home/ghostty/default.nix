@@ -23,11 +23,17 @@ in
     programs.ghostty = {
       enable = true;
 
+      package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
+
       enableZshIntegration = true;
 
       settings = {
+        macos-option-as-alt = mkIf isDarwin true;
         # Font
-        font-family = "JetBrainsMono Nerd Font";
+        font-family = [
+          "Fira Code"
+          "Noto Sans CJK KR"
+        ];
         font-size = 12;
         font-thicken = true;
 
@@ -39,7 +45,7 @@ in
         window-height = 35;
 
         # Appearance
-        theme = "Catppuccin Mocha";
+        # theme = "Catppuccin Mocha";
         background-opacity = 0.95;
         background-blur = 20;
 
@@ -75,6 +81,35 @@ in
           "ctrl+shift+t=new_tab"
           "ctrl+tab=next_tab"
           "ctrl+shift+tab=previous_tab"
+          "ctrl+equal=increase_font_size:1"
+          "ctrl+minus=decrease_font_size:1"
+          "ctrl+0=reset_font_size"
+          "ctrl+tab=text:\\x1b[27;5;9~"
+        ]
+        ++ lib.optionals isDarwin [
+          "ctrl+slash=text:\\x1f"
+          "ctrl+space=text:\\x00"
+        ];
+
+        background = "#2E3440";
+        foreground = "#D8DEE9";
+        palette = [
+          "0=#3B4252"
+          "1=#BF616A"
+          "2=#A3BE8C"
+          "3=#EBCB8B"
+          "4=#81A1C1"
+          "5=#B48EAD"
+          "6=#88C0D0"
+          "7=#8FBCBB"
+          "8=#4C566A"
+          "9=#D08770"
+          "10=#A3BE8C"
+          "11=#EBCB8B"
+          "12=#81A1C1"
+          "13=#B48EAD"
+          "14=#8FBCBB"
+          "15=#ECEFF4"
         ];
       };
     };

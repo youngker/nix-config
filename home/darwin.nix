@@ -26,6 +26,10 @@
       emacs.enable = true;
     };
 
+    desktop = {
+      font.enable = true;
+    };
+
     darwin = {
       amethyst.enable = true;
       darwin-settings.enable = true;

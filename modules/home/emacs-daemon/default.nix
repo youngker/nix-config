@@ -21,5 +21,8 @@ in
     services.emacs = {
       enable = true;
     };
+    launchd.agents.emacs.config.EnvironmentVariables = mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      TERMINFO_DIRS = "${pkgs.ghostty-bin}/Applications/Ghostty.app/Contents/Resources/terminfo:/usr/share/terminfo";
+    };
   };
 }

@@ -22,7 +22,7 @@ in
       enable = true;
       skhdConfig = ''
         # apps
-        shift + alt - return : open -na ${pkgs.alacritty}/Applications/Alacritty.app
+        shift + alt - return : open -na ${pkgs.ghostty-bin}/Applications/Ghostty.app
         ctrl + alt - return : ${pkgs.bingwallpaper}/bin/bingwallpaper
 
         # windows
