@@ -59,8 +59,8 @@
     };
 
     i18n.inputMethod = {
-      kime.enable = false;
-      fcitx5.enable = true;
+      kime.enable = true;
+      fcitx5.enable = false;
     };
   };
 }

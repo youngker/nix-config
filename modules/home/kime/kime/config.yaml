@@ -1,3 +1,6 @@
+indicator:
+  icon_color: White
+
 engine:
   global_hotkeys:
     S-Space:
