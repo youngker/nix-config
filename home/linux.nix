@@ -55,7 +55,7 @@
     services = {
       dunst.enable = true;
       emacs.enable = true;
-      picom.enable = true;
+      picom.enable = false;
     };
 
     i18n.inputMethod = {

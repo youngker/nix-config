@@ -55,18 +55,15 @@ in
           # font-family-italic = "";
           # font-family-bold-italic = "";
           # font-synthetic-style = true;
-          font-size = 12;
-          #        font-thicken = true;
+          font-size = 14;
+          font-thicken = true;
 
           # Window
           window-padding-x = 10;
           window-padding-y = 8;
           window-decoration = false;
-          window-width = 120;
-          window-height = 35;
 
           # Appearance
-          # theme = "Catppuccin Mocha";
           background-opacity = 0.95;
           background-blur = 20;
 
@@ -101,13 +98,11 @@ in
             "ctrl+shift+down=goto_split:down"
             "ctrl+shift+t=new_tab"
             "ctrl+shift+tab=previous_tab"
-            "ctrl+equal=increase_font_size:1"
-            "ctrl+minus=decrease_font_size:1"
-            "ctrl+0=reset_font_size"
             "ctrl+m=text:\\x0D"
             "ctrl+i=text:\\x09"
             "ctrl+[=text:\\x1B"
             "ctrl+tab=text:\\x1b[27;5;9~"
+            "ctrl+alt+enter=unbind"
           ]
           ++ lib.optionals isDarwin [
             "ctrl+slash=text:\\x1f"
