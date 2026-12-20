@@ -13,14 +13,15 @@ pkgs: epkgs: with epkgs; [
   clojure-mode
   cmake-mode
   cmake-project
-  company
   consult
   consult-codesearch
+  corfu
   crm-custom
   default-text-scale
   diff-hl
   diminish
   dired-git-info
+  eca
   eldoc
   elisp-slime-nav
   elogcat
@@ -32,6 +33,7 @@ pkgs: epkgs: with epkgs; [
   expand-region
   flx-ido
   flymake
+  ghostel
   go-eldoc
   go-mode
   google-c-style
@@ -68,7 +70,6 @@ pkgs: epkgs: with epkgs; [
   rust-mode
   shackle
   slime
-  slime-company
   swift-mode
   swiper
   tempel

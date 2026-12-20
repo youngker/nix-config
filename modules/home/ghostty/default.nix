@@ -103,6 +103,9 @@ in
             "ctrl+[=text:\\x1B"
             "ctrl+tab=text:\\x1b[27;5;9~"
             "ctrl+alt+enter=unbind"
+            "ctrl+equal=increase_font_size:1"
+            "ctrl+minus=decrease_font_size:1"
+            "ctrl+0=reset_font_size"
           ]
           ++ lib.optionals isDarwin [
             "ctrl+slash=text:\\x1f"
