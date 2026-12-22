@@ -103,6 +103,7 @@ in
             "ctrl+[=text:\\x1B"
             "ctrl+tab=text:\\x1b[27;5;9~"
             "ctrl+alt+enter=unbind"
+            "ctrl+enter=text:\\x0D"
             "ctrl+equal=increase_font_size:1"
             "ctrl+minus=decrease_font_size:1"
             "ctrl+0=reset_font_size"
