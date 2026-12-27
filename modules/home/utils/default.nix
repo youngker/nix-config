@@ -24,7 +24,7 @@ in
         ast-grep
         bat
         cachix
-        clj-opengrok
+        # clj-opengrok
         curl
         dust
         eza
