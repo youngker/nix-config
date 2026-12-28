@@ -46,15 +46,9 @@ in
           macos-option-as-alt = mkIf isDarwin true;
           # Font
           font-family = [
-            "Fira Code"
-            "Noto Sans CJK KR"
+            "D2Coding"
           ];
-          font-family-italic = "__ghostty_missing_italic__";
-          font-family-bold-italic = "__ghostty_missing_bold_italic__";
           font-synthetic-style = true;
-          # font-family-italic = "";
-          # font-family-bold-italic = "";
-          # font-synthetic-style = true;
           font-size = 14;
           font-thicken = true;
 

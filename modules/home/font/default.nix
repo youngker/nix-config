@@ -20,6 +20,7 @@ in
   config = mkIf cfg.enable {
     fonts.fontconfig.enable = if builtins.pathExists /etc/NIXOS then false else true;
     home.packages = with pkgs; [
+      d2coding
       fira-code
       font-awesome
       noto-fonts
