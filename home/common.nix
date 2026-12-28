@@ -7,7 +7,7 @@
 
 {
   home = {
-    username = "${outputs.user.name}";
+    username = "${outputs.lib.user.name}";
     stateVersion = "26.11";
   };
 

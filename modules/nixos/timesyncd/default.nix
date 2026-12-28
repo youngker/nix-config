@@ -19,7 +19,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    time.timeZone = outputs.user.timezone;
+    time.timeZone = outputs.lib.user.timezone;
     services.timesyncd.enable = true;
   };
 }

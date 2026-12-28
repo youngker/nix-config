@@ -15,13 +15,13 @@
     useGlobalPkgs = true;
     useUserPackages = true;
     extraSpecialArgs = {
-      inherit inputs outputs pkgs;
+      inherit inputs outputs;
     };
   };
 
-  users.users.${outputs.user.name} = {
+  users.users.${outputs.lib.user.name} = {
     isNormalUser = true;
-    home = "/home/${outputs.user.name}";
+    home = "/home/${outputs.lib.user.name}";
     extraGroups = [
       "wheel"
       "audio"
@@ -47,7 +47,7 @@
         ];
         trusted-users = [
           "root"
-          "${outputs.user.name}"
+          "${outputs.lib.user.name}"
         ];
       };
     };
@@ -58,7 +58,7 @@
   };
 
   networking = {
-    hostName = "${outputs.user.host}";
+    hostName = "${outputs.lib.user.host}";
     networkmanager.enable = !isWsl;
     useDHCP = false;
   };

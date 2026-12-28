@@ -11,22 +11,16 @@
   imports = [
     inputs.nixos-wsl.nixosModules.wsl
     inputs.hardware.nixosModules.common-cpu-intel
-    inputs.hardware.nixosModules.common-gpu-nvidia
     inputs.hardware.nixosModules.common-pc-ssd
     ../common
     ./hardware-configuration.nix
   ];
-  home-manager.extraSpecialArgs = { inherit inputs outputs; };
-  home-manager.users.${outputs.user.name} = outputs.lib.homeConfigurations.nixos-wsl;
 
-  hardware.nvidia.open = false;
-  hardware.nvidia.prime.offload.enable = false;
-  hardware.nvidia.modesetting.enable = false;
-  hardware.nvidia.nvidiaPersistenced = false;
+  home-manager.users.${outputs.lib.user.name} = outputs.lib.homeConfigurations.nixos-wsl;
 
   wsl = {
     enable = true;
-    defaultUser = outputs.user.name;
+    defaultUser = outputs.lib.user.name;
     startMenuLaunchers = true;
   };
 

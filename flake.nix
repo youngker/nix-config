@@ -4,11 +4,9 @@
   nixConfig = {
     extra-substituters = [
       "https://nix-community.cachix.org"
-      "https://cache.nixos.org/"
     ];
     extra-trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
     ];
   };
 
@@ -40,7 +38,6 @@
       systems = [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
         "aarch64-darwin"
       ];
       eachSystem = f: lib.genAttrs systems (system: f mkPkgs.${system});
@@ -62,17 +59,46 @@
       );
       mkModules =
         path:
-        with builtins;
-        listToAttrs (
-          map (name: {
-            inherit name;
-            value = import (path + "/${name}");
-          }) (attrNames (readDir path))
+        lib.mapAttrs (name: _: import (path + "/${name}")) (
+          lib.filterAttrs (
+            name: type: type == "directory" && builtins.pathExists (path + "/${name}/default.nix")
+          ) (builtins.readDir path)
         );
+
+      homeModuleList = builtins.attrValues self.homeModules;
+
+      mkNixos =
+        {
+          system,
+          path,
+          isWsl ? false,
+        }:
+        nixpkgs.lib.nixosSystem {
+          pkgs = mkPkgs.${system};
+          specialArgs = {
+            inherit inputs outputs isWsl;
+          };
+          modules = builtins.attrValues self.nixosModules ++ [
+            path
+            home.nixosModules.home-manager
+          ];
+        };
+
+      mkHomeModule = path: _: {
+        imports = [ path ] ++ homeModuleList;
+      };
+
+      mkHome =
+        { system, path }:
+        home.lib.homeManagerConfiguration {
+          pkgs = mkPkgs.${system};
+          extraSpecialArgs = {
+            inherit inputs outputs;
+          };
+          modules = [ path ] ++ homeModuleList;
+        };
     in
-    with builtins;
     {
-      user = import ./user.nix;
       nixosModules = mkModules ./modules/nixos;
       darwinModules = mkModules ./modules/darwin;
       homeModules = mkModules ./modules/home;
@@ -83,41 +109,36 @@
       devShells = eachSystem (pkgs: import ./shell.nix { inherit pkgs; });
       formatter = eachSystem (pkgs: pkgs.nixfmt-tree);
 
+      checks = {
+        x86_64-linux = {
+          nixos-x86_64 = self.nixosConfigurations.nixos-x86_64.config.system.build.toplevel;
+          nixos-wsl = self.nixosConfigurations.nixos-wsl.config.system.build.toplevel;
+          home-linux = self.homeConfigurations.linux.activationPackage;
+        };
+        aarch64-linux = {
+          nixos-aarch64 = self.nixosConfigurations.nixos-aarch64.config.system.build.toplevel;
+          home-asahi = self.homeConfigurations.asahi.activationPackage;
+        };
+        aarch64-darwin = {
+          macos = self.darwinConfigurations.macos.system;
+        };
+      };
+
       nixosConfigurations = {
-        nixos-x86_64 = nixpkgs.lib.nixosSystem {
-          pkgs = mkPkgs.x86_64-linux;
-          specialArgs = {
-            isWsl = false;
-            inherit inputs outputs;
-          };
-          modules = attrValues self.nixosModules ++ [
-            ./nixos/x86_64
-            home.nixosModules.home-manager
-          ];
+        nixos-x86_64 = mkNixos {
+          system = "x86_64-linux";
+          path = ./nixos/x86_64;
         };
 
-        nixos-aarch64 = nixpkgs.lib.nixosSystem {
-          pkgs = mkPkgs.aarch64-linux;
-          specialArgs = {
-            isWsl = false;
-            inherit inputs outputs;
-          };
-          modules = attrValues self.nixosModules ++ [
-            ./nixos/aarch64
-            home.nixosModules.home-manager
-          ];
+        nixos-aarch64 = mkNixos {
+          system = "aarch64-linux";
+          path = ./nixos/aarch64;
         };
 
-        nixos-wsl = nixpkgs.lib.nixosSystem {
-          pkgs = mkPkgs.x86_64-linux;
-          specialArgs = {
-            isWsl = true;
-            inherit inputs outputs;
-          };
-          modules = attrValues self.nixosModules ++ [
-            ./nixos/wsl
-            home.nixosModules.home-manager
-          ];
+        nixos-wsl = mkNixos {
+          system = "x86_64-linux";
+          path = ./nixos/wsl;
+          isWsl = true;
         };
       };
 
@@ -127,74 +148,31 @@
           specialArgs = {
             inherit inputs outputs;
           };
-          modules = attrValues self.darwinModules ++ [
+          modules = builtins.attrValues self.darwinModules ++ [
             ./darwin
             home.darwinModules.home-manager
           ];
         };
       };
 
+      lib.user = import ./user.nix;
+
       lib.homeConfigurations = {
-        darwin =
-          {
-            inputs,
-            outputs,
-            pkgs,
-            ...
-          }:
-          {
-            imports = [ ./home/darwin.nix ] ++ attrValues self.homeModules;
-          };
-
-        nixos-x86_64 =
-          {
-            inputs,
-            outputs,
-            pkgs,
-            ...
-          }:
-          {
-            imports = [ ./home/linux.nix ] ++ attrValues self.homeModules;
-          };
-
-        nixos-aarch64 =
-          {
-            inputs,
-            outputs,
-            pkgs,
-            ...
-          }:
-          {
-            imports = [ ./home/aarch64.nix ] ++ attrValues self.homeModules;
-          };
-
-        nixos-wsl =
-          {
-            inputs,
-            outputs,
-            pkgs,
-            ...
-          }:
-          {
-            imports = [ ./home/wsl.nix ] ++ attrValues self.homeModules;
-          };
+        darwin = mkHomeModule ./home/darwin.nix;
+        nixos-x86_64 = mkHomeModule ./home/linux.nix;
+        nixos-aarch64 = mkHomeModule ./home/aarch64.nix;
+        nixos-wsl = mkHomeModule ./home/wsl.nix;
       };
 
       homeConfigurations = {
-        linux = home.lib.homeManagerConfiguration {
-          pkgs = mkPkgs.x86_64-linux;
-          extraSpecialArgs = {
-            inherit inputs outputs;
-          };
-          modules = [ ./home/linux.nix ] ++ attrValues self.homeModules;
+        linux = mkHome {
+          system = "x86_64-linux";
+          path = ./home/linux.nix;
         };
 
-        asahi = home.lib.homeManagerConfiguration {
-          pkgs = mkPkgs.aarch64-linux;
-          extraSpecialArgs = {
-            inherit inputs outputs;
-          };
-          modules = [ ./home/asahi.nix ] ++ attrValues self.homeModules;
+        asahi = mkHome {
+          system = "aarch64-linux";
+          path = ./home/asahi.nix;
         };
       };
 

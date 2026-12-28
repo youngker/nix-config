@@ -9,7 +9,7 @@ $ make setup
 ```
 
 ## edit user.nix
-``` yaml
+``` nix
 {
   host = "nixos";
   name = "youngker";
@@ -19,22 +19,32 @@ $ make setup
 }
 ```
 
-## build (nixos, macos)
+## build (nixos, wsl, macos)
 ``` shell
 $ make build
 ```
 
-## switch (nixos, macos)
+## switch (nixos, wsl, macos)
 ``` shell
 $ make switch
 ```
 
-## linux
+## home-manager only (non-NixOS linux)
 ``` shell
-$ make linux-switch
+$ make linux/build
+$ make linux/switch
 ```
 
-## wsl
+## home-manager only (asahi)
 ``` shell
-$ make wsl-switch
+$ make asahi/build
+$ make asahi/switch
+```
+
+## etc
+``` shell
+$ make update   # nix flake update
+$ make check    # nix flake check
+$ make format   # nix fmt
+$ make clean    # garbage collect
 ```

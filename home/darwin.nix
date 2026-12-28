@@ -9,7 +9,7 @@
   imports = [ ./common.nix ];
 
   home = {
-    homeDirectory = "/Users/${outputs.user.name}";
+    homeDirectory = "/Users/${outputs.lib.user.name}";
     sessionVariables = {
       FONTCONFIG_FILE = "${pkgs.makeFontsConf {
         fontDirectories = [

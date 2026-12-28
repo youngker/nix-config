@@ -7,8 +7,8 @@
 
 {
   home = {
-    homeDirectory = "/home/${outputs.user.name}";
-    username = "${outputs.user.name}";
+    homeDirectory = "/home/${outputs.lib.user.name}";
+    username = "${outputs.lib.user.name}";
     stateVersion = "26.11";
   };
 

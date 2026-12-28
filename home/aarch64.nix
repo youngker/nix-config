@@ -9,7 +9,7 @@
   imports = [ ./common.nix ];
 
   home = {
-    homeDirectory = "/home/${outputs.user.name}";
+    homeDirectory = "/home/${outputs.lib.user.name}";
   };
 
   modules = {

@@ -11,9 +11,9 @@
     useGlobalPkgs = true;
     useUserPackages = true;
     extraSpecialArgs = {
-      inherit inputs outputs pkgs;
+      inherit inputs outputs;
     };
-    users.${outputs.user.name} = outputs.lib.homeConfigurations.darwin;
+    users.${outputs.lib.user.name} = outputs.lib.homeConfigurations.darwin;
   };
 
   nix =
@@ -33,13 +33,13 @@
         ];
         trusted-users = [
           "root"
-          "${outputs.user.name}"
+          "${outputs.lib.user.name}"
         ];
       };
     };
 
-  users.users.${outputs.user.name} = {
-    home = "/Users/${outputs.user.name}";
+  users.users.${outputs.lib.user.name} = {
+    home = "/Users/${outputs.lib.user.name}";
     shell = pkgs.zsh;
   };
 
@@ -57,7 +57,7 @@
   documentation.enable = false;
 
   system = {
-    primaryUser = "${outputs.user.name}";
+    primaryUser = "${outputs.lib.user.name}";
 
     defaults = {
       NSGlobalDomain = {

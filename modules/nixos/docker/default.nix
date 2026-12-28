@@ -24,6 +24,6 @@ in
       rootless.enable = true;
       rootless.setSocketVariable = true;
     };
-    users.extraGroups.docker.members = [ "${outputs.user.name}" ];
+    users.extraGroups.docker.members = [ "${outputs.lib.user.name}" ];
   };
 }

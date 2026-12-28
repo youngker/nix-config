@@ -24,6 +24,6 @@ in
         host.enableExtensionPack = true;
       };
     };
-    users.extraGroups.vboxusers.members = [ "${outputs.user.name}" ];
+    users.extraGroups.vboxusers.members = [ "${outputs.lib.user.name}" ];
   };
 }

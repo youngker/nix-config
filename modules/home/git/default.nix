@@ -24,8 +24,8 @@ in
       enable = true;
       settings = {
         user = {
-          name = outputs.user.full;
-          email = outputs.user.email;
+          name = outputs.lib.user.full;
+          email = outputs.lib.user.email;
         };
         aliases = {
           amend = "commit --amend -C HEAD";

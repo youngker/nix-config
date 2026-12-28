@@ -12,9 +12,12 @@ endef
 define announce
 	@printf "╭%s╮\n" "$(shell printf '%*s' $(WIDTH) '' | sed 's/ /─/g')"
 	@printf "│%*s%s%*s│\n" $$(($(call space,$(SYSTEM))/2)) "" $(SYSTEM) $$(($(call space,$(SYSTEM))/2 + $(call space,$(SYSTEM))%2))
-	@printf "│%*s%s%*s│\n" $$(($(space)/2)) "" "$(1)" $$(($(space)/2 + $(space)%2))
+	@printf "│%*s%s%*s│\n" $$(($(call space,$(1))/2)) "" "$(1)" $$(($(call space,$(1))/2 + $(call space,$(1))%2))
 	@printf "╰%s╯\n" "$(shell printf '%*s' $(WIDTH) '' | sed 's/ /─/g')"
 endef
+
+.PHONY: setup build switch linux/build linux/switch asahi/build asahi/switch \
+	update shell check repair clean format
 
 setup:
 ifeq (, $(shell which nix))
@@ -46,7 +49,7 @@ ifeq ($(OS), darwin)
 	@sudo ./result/sw/bin/darwin-rebuild switch --flake .#macos
 else ifeq ($(OS), wsl)
 	$(call announce,sudo nixos-rebuild switch --flake .#nixos-wsl)
-	@sudo nixos-rebuild build --flake .#nixos-wsl
+	@sudo nixos-rebuild switch --flake .#nixos-wsl
 else
     ifeq ($(MACHINE), aarch64)
 	$(call announce,sudo nixos-rebuild switch --flake .#nixos-aarch64)
@@ -84,8 +87,8 @@ shell:
 	@nix ${NIXOPTS} develop
 
 check:
-	$(call announce,nix flake check)
-	@nix flake check
+	$(call announce,nix flake check --all-systems --no-build)
+	@nix ${NIXOPTS} flake check --all-systems --no-build
 
 repair:
 	$(call announce,nix store verify --no-trust --repair --all)

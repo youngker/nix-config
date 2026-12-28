@@ -28,7 +28,6 @@ pkgs: epkgs: with epkgs; [
   embark
   embark-consult
   engrave-faces
-  eopengrok
   exec-path-from-shell
   expand-region
   flx-ido
