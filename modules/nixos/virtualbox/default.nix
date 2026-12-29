@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  outputs,
   ...
 }:
 
@@ -11,9 +10,13 @@ let
 in
 {
   options.modules.services.virtualbox = {
-    enable = mkOption {
-      type = types.bool;
-      default = false;
+    enable = mkEnableOption "VirtualBox host";
+
+    users = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      example = [ "alice" ];
+      description = "Users added to the `vboxusers` group.";
     };
   };
 
@@ -24,6 +27,6 @@ in
         host.enableExtensionPack = true;
       };
     };
-    users.extraGroups.vboxusers.members = [ "${outputs.lib.user.name}" ];
+    users.extraGroups.vboxusers.members = cfg.users;
   };
 }

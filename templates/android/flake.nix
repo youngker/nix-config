@@ -1,5 +1,5 @@
 {
-  description = "Android FHS Environment";
+  description = "FHS environment for building Android (AOSP)";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -8,33 +8,44 @@
 
   outputs =
     { nixpkgs, utils, ... }:
-    utils.lib.eachDefaultSystem (
+    # FHS environments are Linux only, and AOSP ships x86_64 host prebuilts.
+    utils.lib.eachSystem [ "x86_64-linux" ] (
       system:
       let
-        pkgs = import nixpkgs { inherit system; };
+        pkgs = nixpkgs.legacyPackages.${system};
       in
       {
-        devShell =
-          (pkgs.buildFHSUserEnv {
+        devShells.default =
+          (pkgs.buildFHSEnv {
             name = "android-env";
             targetPkgs =
               pkgs: with pkgs; [
                 alsa-lib
-                androidenv.androidPkgs_9_0.platform-tools
+                android-tools
                 bison
                 curl
                 expat
                 flex
                 git
-                gitRepo
+                git-repo
                 gnumake
                 gnupg
                 gperf
                 jdk
                 libGL
+                libx11
+                libxcomposite
+                libxcursor
+                libxdamage
+                libxext
+                libxfixes
+                libxi
+                libxrandr
+                libxrender
+                libxtst
                 lzop
                 m4
-                nettools
+                net-tools
                 nspr
                 nss
                 openssl
@@ -45,16 +56,6 @@
                 schedtool
                 unzip
                 util-linux
-                xorg.libX11
-                xorg.libXcomposite
-                xorg.libXcursor
-                xorg.libXdamage
-                xorg.libXext
-                xorg.libXfixes
-                xorg.libXi
-                xorg.libXrandr
-                xorg.libXrender
-                xorg.libXtst
                 zip
               ];
             multiPkgs =
@@ -70,7 +71,7 @@
             '';
           }).env;
 
-        formatter = nixpkgs.legacyPackages.${system}.nixpkgs-fmt;
+        formatter = pkgs.nixfmt-tree;
       }
     );
 }

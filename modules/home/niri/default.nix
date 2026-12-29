@@ -20,6 +20,7 @@ in
   config = mkIf cfg.enable {
     home = {
       packages = with pkgs; [
+        brightnessctl
         sddm-astronaut
         swaybg
         swaylock

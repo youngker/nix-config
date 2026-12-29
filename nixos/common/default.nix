@@ -70,7 +70,12 @@
     services = {
       openssh.enable = true;
       pipewire.enable = true;
-      timesyncd.enable = !isWsl;
+      timesyncd = {
+        enable = !isWsl;
+        timeZone = outputs.lib.user.timezone;
+      };
+      docker.users = [ outputs.lib.user.name ];
+      virtualbox.users = [ outputs.lib.user.name ];
     };
   };
 }

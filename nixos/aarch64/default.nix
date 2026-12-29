@@ -25,7 +25,10 @@
       jack.enable = false;
       virtualbox.enable = false;
       wayland.enable = false;
-      xserver.enable = true;
+      xserver = {
+        enable = true;
+        xrdp.enable = false;
+      };
     };
   };
 }

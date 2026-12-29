@@ -1,22 +1,22 @@
 {
   org = {
     path = ./org;
-    description = "org template";
+    description = "Org documents exported with pandoc (Eisvogel) or LaTeX";
   };
   cpp = {
     path = ./cpp;
-    description = "cpp template";
+    description = "C++ project built with CMake and Clang";
   };
   rust = {
     path = ./rust;
-    description = "rust template";
+    description = "Rust project using rust-overlay";
   };
   android = {
     path = ./android;
-    description = "android template";
+    description = "FHS environment for building Android (AOSP)";
   };
   agl = {
     path = ./agl;
-    description = "agl template";
+    description = "FHS environment for building Yocto / Automotive Grade Linux";
   };
 }

@@ -11,10 +11,9 @@ let
 in
 {
   options.modules.services.xserver = {
-    enable = mkOption {
-      type = types.bool;
-      default = false;
-    };
+    enable = mkEnableOption "X server";
+
+    xrdp.enable = mkEnableOption "remote desktop access through xrdp (opens TCP port 3389)";
   };
 
   config = mkIf cfg.enable {
@@ -31,8 +30,10 @@ in
         Option "OffTime" "5"
       '';
     };
-    services.xrdp.enable = true;
+    services.xrdp = mkIf cfg.xrdp.enable {
+      enable = true;
+      openFirewall = true;
+    };
     services.displayManager.sddm.enable = true;
-    networking.firewall.allowedTCPPorts = [ 3389 ];
   };
 }

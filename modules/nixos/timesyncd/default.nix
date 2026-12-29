@@ -1,8 +1,6 @@
 {
   config,
   lib,
-  pkgs,
-  outputs,
   ...
 }:
 
@@ -12,14 +10,18 @@ let
 in
 {
   options.modules.services.timesyncd = {
-    enable = mkOption {
-      type = types.bool;
-      default = false;
+    enable = mkEnableOption "systemd-timesyncd";
+
+    timeZone = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "Asia/Seoul";
+      description = "Value for `time.timeZone`. Left untouched when null.";
     };
   };
 
   config = mkIf cfg.enable {
-    time.timeZone = outputs.lib.user.timezone;
+    time.timeZone = mkIf (cfg.timeZone != null) cfg.timeZone;
     services.timesyncd.enable = true;
   };
 }

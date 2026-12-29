@@ -12,6 +12,13 @@
     stateVersion = "26.11";
   };
 
+  # Allows e.g. `nix flake new -t my#rust my-app`.
+  nix.registry.my.to = {
+    type = "github";
+    owner = "youngker";
+    repo = "nix-config";
+  };
+
   modules = {
     apps = {
       vim.enable = true;
@@ -28,7 +35,12 @@
 
     dev = {
       emacs.enable = true;
-      git.enable = true;
+      git = {
+        enable = true;
+        userName = outputs.lib.user.full;
+        userEmail = outputs.lib.user.email;
+        extraPackages = [ pkgs.git-repo ];
+      };
     };
   };
 }

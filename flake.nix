@@ -59,7 +59,8 @@
       );
       mkModules =
         path:
-        lib.mapAttrs (name: _: import (path + "/${name}")) (
+        # Keep modules as paths so that the module system can deduplicate imports.
+        lib.mapAttrs (name: _: path + "/${name}") (
           lib.filterAttrs (
             name: type: type == "directory" && builtins.pathExists (path + "/${name}/default.nix")
           ) (builtins.readDir path)

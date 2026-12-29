@@ -1,8 +1,6 @@
 {
   config,
   lib,
-  pkgs,
-  outputs,
   ...
 }:
 
@@ -12,9 +10,13 @@ let
 in
 {
   options.modules.services.docker = {
-    enable = mkOption {
-      type = types.bool;
-      default = false;
+    enable = mkEnableOption "rootless docker";
+
+    users = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      example = [ "alice" ];
+      description = "Users added to the `docker` group.";
     };
   };
 
@@ -24,6 +26,6 @@ in
       rootless.enable = true;
       rootless.setSocketVariable = true;
     };
-    users.extraGroups.docker.members = [ "${outputs.lib.user.name}" ];
+    users.extraGroups.docker.members = cfg.users;
   };
 }

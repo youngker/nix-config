@@ -7,14 +7,14 @@
 
 with lib;
 let
+  inherit (config.modules) theme;
   cfg = config.modules.desktop.rofi;
 in
 {
+  imports = [ ../theme ];
+
   options.modules.desktop.rofi = {
-    enable = mkOption {
-      type = types.bool;
-      default = false;
-    };
+    enable = mkEnableOption "rofi launcher";
   };
 
   config = mkIf cfg.enable {
@@ -24,12 +24,12 @@ in
       theme = builtins.toString (
         pkgs.writeText "rofi-theme" ''
           * {
-            accent:   #BF616A;
-            bg:       #3B4252;
-            bg-focus: #434C5E;
-            bg-dark:  #2E3440;
-            fg:       #D8DEE9;
-            fg-list:  #D8DEE9;
+            accent:   ${theme.normal.red};
+            bg:       ${theme.normal.black};
+            bg-focus: ${theme.selection};
+            bg-dark:  ${theme.background};
+            fg:       ${theme.foreground};
+            fg-list:  ${theme.foreground};
             text-font:      "Lucida Grande 11";
             icon-font:      "FontAwesome 20";
             background-color: transparent;

@@ -1,5 +1,5 @@
 {
-  description = "yocto FHS Environment";
+  description = "FHS environment for building Yocto / Automotive Grade Linux";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -8,14 +8,15 @@
 
   outputs =
     { nixpkgs, utils, ... }:
-    utils.lib.eachDefaultSystem (
+    # FHS environments are Linux only, and the profile below assumes x86_64.
+    utils.lib.eachSystem [ "x86_64-linux" ] (
       system:
       let
-        pkgs = import nixpkgs { inherit system; };
+        pkgs = nixpkgs.legacyPackages.${system};
       in
       {
-        devShell =
-          (pkgs.buildFHSUserEnv {
+        devShells.default =
+          (pkgs.buildFHSEnv {
             name = "yocto-env";
             targetPkgs =
               pkgs:
@@ -26,51 +27,44 @@
                   postFixup = "";
                 });
               in
-              (
-                with pkgs;
-                [
-                  (ncurses'.override { })
-                  attr
-                  bc
-                  binutils
-                  bzip2
-                  chrpath
-                  cpio
-                  diffstat
-                  expect
-                  file
-                  gcc
-                  gdb
-                  git
-                  glibcLocales
-                  gnumake
-                  gnupg
-                  hostname
-                  kconfig-frontends
-                  libxcrypt
-                  lz4
-                  ncurses'
-                  patch
-                  perl
-                  python3
-                  rpcsvc-proto
-                  unzip
-                  wget
-                  which
-                  xz
-                  zlib
-                  zstd
-                ]
-                ++ (with pkgs.xorg; [
-                  libX11
-                  libXext
-                  libXi
-                  libXrender
-                  libXtst
-                  libxcb
-                ])
-              );
-            multiPkgs = pkgs: with pkgs; [ ];
+              [
+                attr
+                bc
+                binutils
+                bzip2
+                chrpath
+                cpio
+                diffstat
+                expect
+                file
+                gcc
+                gdb
+                git
+                glibcLocales
+                gnumake
+                gnupg
+                hostname
+                kconfig-frontends
+                libx11
+                libxcb
+                libxcrypt
+                libxext
+                libxi
+                libxrender
+                libxtst
+                lz4
+                ncurses'
+                patch
+                perl
+                python3
+                rpcsvc-proto
+                unzip
+                wget
+                which
+                xz
+                zlib
+                zstd
+              ];
 
             extraOutputsToInstall = [ "dev" ];
 
@@ -112,7 +106,7 @@
               '';
           }).env;
 
-        formatter = nixpkgs.legacyPackages.${system}.nixpkgs-fmt;
+        formatter = pkgs.nixfmt-tree;
       }
     );
 }

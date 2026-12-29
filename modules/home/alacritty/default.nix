@@ -7,22 +7,67 @@
 
 with lib;
 let
-  inherit (lib) optionals optionalAttrs;
   inherit (pkgs.stdenv.hostPlatform) isDarwin;
+  inherit (config.modules) theme;
   cfg = config.modules.apps.alacritty;
 in
 {
+  imports = [ ../theme ];
+
   options.modules.apps.alacritty = {
-    enable = mkOption {
-      type = types.bool;
-      default = false;
+    enable = mkEnableOption "alacritty terminal";
+
+    font = {
+      family = mkOption {
+        type = types.str;
+        default = "Monaco";
+        example = "D2Coding";
+        description = "Font family.";
+      };
+
+      size = mkOption {
+        type = types.number;
+        default = 11.0;
+        description = "Font size in points.";
+      };
+    };
+
+    opacity = mkOption {
+      type = types.numbers.between 0 1;
+      default = 0.98;
+      description = "Window opacity.";
+    };
+
+    extraKeybinds = mkOption {
+      type = types.listOf (types.attrsOf types.anything);
+      default = [ ];
+      example = [
+        {
+          key = "N";
+          mods = "Control|Shift";
+          action = "CreateNewWindow";
+        }
+      ];
+      description = "Additional keybindings appended to the built-in ones.";
+    };
+
+    extraSettings = mkOption {
+      type = types.attrsOf types.anything;
+      default = { };
+      example = {
+        scrolling.history = 50000;
+      };
+      description = ''
+        Additional alacritty settings, deep-merged over the built-in ones.
+        Lists are replaced, not concatenated.
+      '';
     };
   };
 
   config = mkIf cfg.enable {
     programs.alacritty = {
       enable = true;
-      settings = {
+      settings = recursiveUpdate {
         env.TERM = "xterm-24bit";
         window = {
           padding = {
@@ -31,40 +76,20 @@ in
           };
           decorations = "none";
           startup_mode = "Windowed";
-          opacity = 0.98;
+          opacity = cfg.opacity;
           option_as_alt = mkIf isDarwin "Both";
         };
         scrolling.history = 10000;
         font.normal = {
-          family = "Monaco";
+          family = cfg.font.family;
           style = "Regular";
         };
-        font.size = 11.0;
+        font.size = cfg.font.size;
         colors = {
           primary = {
-            background = "#2E3440";
-            foreground = "#D8DEE9";
+            inherit (theme) background foreground;
           };
-          normal = {
-            black = "#3B4252";
-            red = "#BF616A";
-            green = "#A3BE8C";
-            yellow = "#EBCB8B";
-            blue = "#81A1C1";
-            magenta = "#B48EAD";
-            cyan = "#88C0D0";
-            white = "#8FBCBB";
-          };
-          bright = {
-            black = "#4C566A";
-            red = "#D08770";
-            green = "#A3BE8C";
-            yellow = "#EBCB8B";
-            blue = "#81A1C1";
-            magenta = "#B48EAD";
-            cyan = "#8FBCBB";
-            white = "#ECEFF4";
-          };
+          inherit (theme) normal bright;
         };
         selection = {
           semantic_escape_chars = '',│`|:"' ()[]{}<>	'';
@@ -107,8 +132,9 @@ in
             mods = "Control";
             chars = "\\u0000";
           }
-        ];
-      };
+        ]
+        ++ cfg.extraKeybinds;
+      } cfg.extraSettings;
     };
   };
 }

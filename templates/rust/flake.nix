@@ -1,60 +1,64 @@
 {
-  description = "rust template";
+  description = "Rust project using rust-overlay";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
+    utils.url = "github:numtide/flake-utils";
     rust-overlay.url = "github:oxalica/rust-overlay";
+    rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
     {
-      self,
       nixpkgs,
-      flake-utils,
+      utils,
       rust-overlay,
       ...
     }:
-    flake-utils.lib.eachDefaultSystem (
+    utils.lib.eachDefaultSystem (
       system:
       let
-        overlays = [ (import rust-overlay) ];
-        pkgs = import nixpkgs { inherit system overlays; };
-        rustVersion = pkgs.rust-bin.beta.latest.default;
-        rustPlatform = pkgs.makeRustPlatform {
-          cargo = rustVersion;
-          rustc = rustVersion;
+        pkgs = import nixpkgs {
+          inherit system;
+          overlays = [ rust-overlay.overlays.default ];
         };
-        myRustBuild = rustPlatform.buildRustPackage {
+        rustToolchain = pkgs.rust-bin.beta.latest.default;
+        rustPlatform = pkgs.makeRustPlatform {
+          cargo = rustToolchain;
+          rustc = rustToolchain;
+        };
+      in
+      {
+        # Needs Cargo.toml and Cargo.lock; run `cargo init` in the dev shell first.
+        packages.default = rustPlatform.buildRustPackage {
           pname = "no-name";
           version = "0.1.0";
           src = ./.;
           cargoLock.lockFile = ./Cargo.lock;
+          meta.mainProgram = "no-name";
         };
-      in
-      {
-        defaultPackage = myRustBuild;
-        devShell =
-          with pkgs;
-          mkShell {
-            buildInputs = [
-              (rustVersion.override { extensions = [ "rust-src" ]; })
-              libiconv
+
+        devShells.default = pkgs.mkShell {
+          packages =
+            with pkgs;
+            [
+              (rustToolchain.override {
+                extensions = [
+                  "rust-analyzer"
+                  "rust-src"
+                ];
+              })
+              eza
+              fd
             ]
-            ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin (
-              with darwin.apple_sdk.frameworks;
-              [
-                darwin.libobjc
-                QuartzCore
-                AppKit
-              ]
-            );
-            shellHook = ''
-              alias ls=eza
-              alias find=fd
-            '';
-          };
-        formatter = nixpkgs.legacyPackages.${system}.nixpkgs-fmt;
+            ++ lib.optionals stdenv.hostPlatform.isDarwin [ libiconv ];
+          shellHook = ''
+            alias ls=eza
+            alias find=fd
+          '';
+        };
+
+        formatter = pkgs.nixfmt-tree;
       }
     );
 }

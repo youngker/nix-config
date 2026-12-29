@@ -10,15 +10,6 @@
 
   home = {
     homeDirectory = "/Users/${outputs.lib.user.name}";
-    sessionVariables = {
-      FONTCONFIG_FILE = "${pkgs.makeFontsConf {
-        fontDirectories = [
-          "/System/Library/Fonts"
-          "/Library/Fonts"
-          pkgs.noto-cjk
-        ];
-      }}";
-    };
   };
 
   modules = {
@@ -27,7 +18,10 @@
     };
 
     desktop = {
-      font.enable = true;
+      font = {
+        enable = true;
+        extraPackages = [ pkgs.noto-cjk ];
+      };
     };
 
     darwin = {

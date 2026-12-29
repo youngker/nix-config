@@ -36,7 +36,7 @@ import XMonad.Util.EZConfig
 import XMonad.Util.Run
 import XMonad.Util.WorkspaceCompare
 
-myBrowserApp = "google-chrome-stable --no-sandbox"
+myBrowserApp = "firefox"
 
 myTerminalApp = "alacritty"
 
@@ -86,8 +86,7 @@ myPlacement = withGaps (0, 0, 0, 0) (smart (0.5, 0.5))
 myManagementHooks =
   composeAll
     [ className =? "Mail" --> doShift "mail",
-      className =? "Google-chrome" --> doShift "web",
-      className =? "Firefox" --> doShift "web",
+      className =? "firefox" --> doShift "web",
       className =? "clipboard-google-translate" --> doFloat,
       className =? "QjackCtl" --> doFloat,
       className =? "lmms" --> doFloat,
@@ -149,7 +148,7 @@ data Workspace = WS
 
 workspace =
   [ WS "code" $ spawn "alacritty",
-    WS "web" $ spawn "google-chrome",
+    WS "web" $ spawn myBrowserApp,
     WS "etc" $ spawn "alacritty",
     WS "mail" $ spawn "thunderbird",
     WS "vm" $ spawn "alacritty"

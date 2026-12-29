@@ -8,12 +8,17 @@
 with lib;
 let
   cfg = config.modules.base.utils;
+  # Prefer the unstable channel when the flake provides it, otherwise use pkgs.
+  channel = pkgs.unstable or pkgs;
 in
 {
   options.modules.base.utils = {
-    enable = mkOption {
-      type = types.bool;
-      default = false;
+    enable = mkEnableOption "common command line utilities";
+
+    extraPackages = mkOption {
+      type = types.listOf types.package;
+      default = [ ];
+      description = "Additional packages installed on top of the built-in utilities.";
     };
   };
 
@@ -77,10 +82,11 @@ in
         wget
         xclip
         zoekt
-        unstable.tgrep
+        channel.tgrep
       ]
       ++ pkgs.lib.optionals (!pkgs.stdenv.hostPlatform.isAarch64) [
         spotify
-      ];
+      ]
+      ++ cfg.extraPackages;
   };
 }

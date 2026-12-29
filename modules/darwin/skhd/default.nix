@@ -35,8 +35,8 @@ in
         alt - k : yabai -m window --focus prev || yabai -m window --focus "$((yabai -m query --spaces --display prev || yabai -m query --spaces --display last) | ${pkgs.jq}/bin/jq -re '.[] | select(.visible == 1)."last-window"')" || yabai -m display --focus prev || yabai -m display --focus last
         shift + alt - j : yabai -m window --swap next
         shift + alt - k : yabai -m window --swap prev
-        alt - h : expr $(yabai -m query --windows --window | jq .frame.x) \< 20 && yabai -m window --resize right:-60:0 || yabai -m window --resize left:-60:0
-        alt - l : expr $(yabai -m query --windows --window | jq .frame.x) \< 20 && yabai -m window --resize right:60:0 || yabai -m window --resize left:60:0
+        alt - h : expr $(yabai -m query --windows --window | ${pkgs.jq}/bin/jq .frame.x) \< 20 && yabai -m window --resize right:-60:0 || yabai -m window --resize left:-60:0
+        alt - l : expr $(yabai -m query --windows --window | ${pkgs.jq}/bin/jq .frame.x) \< 20 && yabai -m window --resize right:60:0 || yabai -m window --resize left:60:0
 
         # spaces
         alt + shift - 0 : yabai -m space --balance

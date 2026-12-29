@@ -7,15 +7,117 @@
 
 with lib;
 let
-  inherit (lib) optionals optionalAttrs;
   inherit (pkgs.stdenv.hostPlatform) isDarwin;
+  inherit (config.modules) theme;
   cfg = config.modules.apps.ghostty;
+
+  # ANSI order: indexes 0-7 are normal, 8-15 are bright.
+  ansiNames = [
+    "black"
+    "red"
+    "green"
+    "yellow"
+    "blue"
+    "magenta"
+    "cyan"
+    "white"
+  ];
 in
 {
+  imports = [ ../theme ];
+
   options.modules.apps.ghostty = {
-    enable = mkOption {
-      type = types.bool;
-      default = false;
+    enable = mkEnableOption "ghostty terminal";
+
+    font = {
+      family = mkOption {
+        type = types.listOf types.str;
+        default = [ "D2Coding" ];
+        example = [
+          "Fira Code"
+          "Noto Sans CJK KR"
+        ];
+        description = "Font families in fallback order.";
+      };
+
+      size = mkOption {
+        type = types.number;
+        default = 14;
+        description = "Font size in points.";
+      };
+    };
+
+    theme = {
+      background = mkOption {
+        type = types.str;
+        default = theme.background;
+        defaultText = literalExpression "config.modules.theme.background";
+        description = "Background color.";
+      };
+
+      foreground = mkOption {
+        type = types.str;
+        default = theme.foreground;
+        defaultText = literalExpression "config.modules.theme.foreground";
+        description = "Foreground color.";
+      };
+
+      palette = mkOption {
+        type = types.listOf types.str;
+        default = imap0 (i: color: "${toString i}=${color}") (
+          map (name: theme.normal.${name}) ansiNames ++ map (name: theme.bright.${name}) ansiNames
+        );
+        defaultText = literalMD "the 16 colors from `config.modules.theme`";
+        description = "ANSI palette entries in ghostty's `N=#RRGGBB` format.";
+      };
+    };
+
+    opacity = mkOption {
+      type = types.float;
+      default = 0.95;
+      description = "Background opacity.";
+    };
+
+    gtkImModule = mkOption {
+      type = types.nullOr types.str;
+      default =
+        let
+          im = config.i18n.inputMethod;
+        in
+        if im.enable && im.type != null then
+          {
+            fcitx5 = "fcitx";
+            kime = "kime";
+            ibus = "ibus";
+          }
+          .${im.type} or null
+        else
+          null;
+      defaultText = literalMD "derived from `config.i18n.inputMethod`";
+      example = "fcitx";
+      description = ''
+        `GTK_IM_MODULE` value ghostty is started with on Linux.
+        The variable is left untouched when null.
+      '';
+    };
+
+    extraKeybinds = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      example = [ "ctrl+shift+n=new_window" ];
+      description = "Additional keybindings appended to the built-in ones.";
+    };
+
+    extraSettings = mkOption {
+      type = types.attrsOf types.anything;
+      default = { };
+      example = {
+        scrollback-limit = 50000;
+      };
+      description = ''
+        Additional ghostty settings. Keys defined here replace the built-in
+        values with the same name (top level, not a deep merge).
+      '';
     };
   };
 
@@ -24,13 +126,13 @@ in
       ghosttyBase = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
 
       ghosttyPkg =
-        if pkgs.stdenv.hostPlatform.isLinux then
+        if pkgs.stdenv.hostPlatform.isLinux && cfg.gtkImModule != null then
           pkgs.symlinkJoin {
             name = "ghostty-fcitx";
             paths = [ ghosttyBase ];
             nativeBuildInputs = [ pkgs.makeWrapper ];
             postBuild = ''
-              wrapProgram $out/bin/ghostty --set GTK_IM_MODULE kime
+              wrapProgram $out/bin/ghostty --set GTK_IM_MODULE ${escapeShellArg cfg.gtkImModule}
             '';
             inherit (ghosttyBase) meta;
           }
@@ -45,11 +147,9 @@ in
         settings = {
           macos-option-as-alt = mkIf isDarwin true;
           # Font
-          font-family = [
-            "D2Coding"
-          ];
+          font-family = cfg.font.family;
           font-synthetic-style = true;
-          font-size = 14;
+          font-size = cfg.font.size;
           font-thicken = true;
 
           # Window
@@ -58,7 +158,7 @@ in
           window-decoration = false;
 
           # Appearance
-          background-opacity = 0.95;
+          background-opacity = cfg.opacity;
           background-blur = 20;
 
           # Cursor
@@ -105,29 +205,14 @@ in
           ++ lib.optionals isDarwin [
             "ctrl+slash=text:\\x1f"
             "ctrl+space=text:\\x00"
-          ];
+          ]
+          ++ cfg.extraKeybinds;
 
-          background = "#2E3440";
-          foreground = "#D8DEE9";
-          palette = [
-            "0=#3B4252"
-            "1=#BF616A"
-            "2=#A3BE8C"
-            "3=#EBCB8B"
-            "4=#81A1C1"
-            "5=#B48EAD"
-            "6=#88C0D0"
-            "7=#8FBCBB"
-            "8=#4C566A"
-            "9=#D08770"
-            "10=#A3BE8C"
-            "11=#EBCB8B"
-            "12=#81A1C1"
-            "13=#B48EAD"
-            "14=#8FBCBB"
-            "15=#ECEFF4"
-          ];
-        };
+          background = cfg.theme.background;
+          foreground = cfg.theme.foreground;
+          palette = cfg.theme.palette;
+        }
+        // cfg.extraSettings;
       };
     }
   );
