@@ -54,7 +54,8 @@ in
           echo "mkproj: $2 already exists" >&2
           return 1
         fi
-        nix flake new -t "my#$1" "$2" && cd "$2" && ${git} init && ${git} add .
+        # --refresh: do not reuse a cached, possibly outdated template
+        nix flake new --refresh -t "my#$1" "$2" && cd "$2" && ${git} init && ${git} add .
       }
     '';
 
