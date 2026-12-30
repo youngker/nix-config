@@ -23,7 +23,6 @@ in
         noto-fonts
         noto-fonts-cjk-sans
         noto-fonts-cjk-serif
-        sarasa-gothic
       ];
       defaultText = literalExpression "[ pkgs.d2coding pkgs.fira-code ... ]";
       description = "Base set of font packages to install. Override to replace the defaults.";

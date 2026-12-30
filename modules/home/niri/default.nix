@@ -310,6 +310,12 @@ in
       // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
       // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
 
+      // niri ignores XCURSOR_THEME and XCURSOR_SIZE, keep in sync with home.pointerCursor.
+      cursor {
+          xcursor-theme "Adwaita"
+          xcursor-size 36
+      }
+
       hotkey-overlay {
           // Uncomment this line to disable the "Important Hotkeys" pop-up at startup.
           // skip-at-startup

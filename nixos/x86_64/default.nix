@@ -31,6 +31,7 @@
 
     services = {
       docker.enable = true;
+      ewm.enable = true;
       jack.enable = false;
       virtualbox.enable = false;
       wayland.enable = true;

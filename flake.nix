@@ -14,6 +14,8 @@
     darwin.inputs.nixpkgs.follows = "nixpkgs";
     darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
     emacs-overlay.url = "github:nix-community/emacs-overlay";
+    ewm.inputs.nixpkgs.follows = "nixpkgs";
+    ewm.url = "https://codeberg.org/ezemtsov/ewm/archive/master.tar.gz";
     hardware.url = "github:nixos/nixos-hardware";
     home.inputs.nixpkgs.follows = "nixpkgs";
     home.url = "github:nix-community/home-manager/release-26.11";

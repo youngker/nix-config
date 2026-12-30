@@ -32,10 +32,15 @@ in
         name = "Nordic";
         package = pkgs.nordic;
       };
-      cursorTheme = {
-        name = "Vanilla-DMZ";
-        size = 24;
-      };
+    };
+    # Sets the GTK cursor and XCURSOR_THEME/XCURSOR_SIZE for the compositor.
+    # Adwaita has images up to 96px, which HiDPI outputs need.
+    home.pointerCursor = {
+      enable = true;
+      gtk.enable = true;
+      name = "Adwaita";
+      package = pkgs.adwaita-icon-theme;
+      size = 36;
     };
   };
 }
