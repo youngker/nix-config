@@ -54,7 +54,9 @@
             self.overlays.unstable-packages
             inputs.emacs-overlay.overlay
             inputs.rust-overlay.overlays.default
-          ];
+          ]
+          # emacs31-pwayl for EWM
+          ++ lib.optional (lib.hasSuffix "-linux" system) inputs.ewm.overlays.default;
           config.allowUnfree = true;
           config.allowBroken = true;
         }

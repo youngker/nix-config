@@ -39,6 +39,12 @@ in
       wayland.enable = true;
       theme = "${pkgs.sddm-astronaut}/share/sddm/themes/sddm-astronaut-theme";
       extraPackages = [ pkgs.sddm-astronaut ];
+      # Same cursor as home.pointerCursor, the greeter cannot see the user's themes.
+      settings.Theme = {
+        CursorTheme = "Adwaita";
+        CursorSize = 36;
+      };
     };
+    environment.systemPackages = [ pkgs.adwaita-icon-theme ];
   };
 }

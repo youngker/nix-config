@@ -132,7 +132,10 @@ in
             paths = [ ghosttyBase ];
             nativeBuildInputs = [ pkgs.makeWrapper ];
             postBuild = ''
-              wrapProgram $out/bin/ghostty --set GTK_IM_MODULE ${escapeShellArg cfg.gtkImModule}
+              # EWM serves input methods itself and needs the variable unset.
+              wrapProgram $out/bin/ghostty --run ${
+                escapeShellArg ''[ "$XDG_CURRENT_DESKTOP" = ewm ] || export GTK_IM_MODULE=${escapeShellArg cfg.gtkImModule}''
+              }
             '';
             inherit (ghosttyBase) meta;
           }
