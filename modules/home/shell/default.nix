@@ -11,6 +11,38 @@ let
   emacsclient = "${config.programs.emacs.finalPackage}/bin/emacsclient";
   vi = "${pkgs.vim}/bin/vi";
   git = "${pkgs.git}/bin/git";
+
+  # In an EWM session, or in a terminal inside Emacs, `emacsclient -t` would draw
+  # Emacs inside itself, and killing the server would end the whole session.
+  # There, files open in the running Emacs instead.
+  inEmacs = ''[ "$XDG_CURRENT_DESKTOP" = ewm ] || [ -n "$INSIDE_EMACS" ]'';
+
+  emacsOpen = pkgs.writeShellScript "emacs-open" ''
+    if ${inEmacs}; then
+      if [ "$#" -eq 0 ]; then
+        echo "e: already inside Emacs, usage: e <file>" >&2
+        exit 0
+      fi
+      exec ${emacsclient} -n "$@"
+    fi
+    exec ${emacsclient} -tca 'emacs -nw' "$@"
+  '';
+
+  # Waits until the file is finished with C-x #, as programs expect of $EDITOR.
+  emacsEditor = pkgs.writeShellScript "emacs-editor" ''
+    if ${inEmacs}; then
+      exec ${emacsclient} "$@"
+    fi
+    exec ${emacsclient} -tc "$@"
+  '';
+
+  emacsKill = pkgs.writeShellScript "emacs-kill" ''
+    if ${inEmacs}; then
+      echo "ek: refusing to kill the Emacs this session runs in, use C-x C-c" >&2
+      exit 1
+    fi
+    exec ${emacsclient} -e '(kill-emacs)'
+  '';
 in
 {
   # Environment and aliases shared by the bash and zsh modules. This module only
@@ -62,7 +94,7 @@ in
     sessionVariables = mapAttrs (_: mkDefault) {
       PATH = "$HOME/.nix-profile/bin:$PATH";
       BROWSER = "firefox";
-      EDITOR = if emacs then "${emacsclient} -tc" else vi;
+      EDITOR = if emacs then "${emacsEditor}" else vi;
       ALTERNATE_EDITOR = vi;
       LANG = "en_US.UTF-8";
       LC_CTYPE = "en_US.UTF-8";
@@ -92,9 +124,9 @@ in
         w = "${git} w";
       }
       // optionalAttrs emacs {
-        e = "${emacsclient} -tca 'emacs -nw'";
+        e = "${emacsOpen}";
         eg = "${emacsclient} -nce '(select-frame-set-input-focus (selected-frame))' > /dev/null";
-        ek = "${emacsclient} -e '(kill-emacs)'";
+        ek = "${emacsKill}";
       }
     );
   };
