@@ -81,7 +81,6 @@ in
         net-tools
         wget
         xclip
-        zoekt
         channel.tgrep
       ]
       ++ pkgs.lib.optionals (!pkgs.stdenv.hostPlatform.isAarch64) [

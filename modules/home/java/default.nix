@@ -20,7 +20,7 @@ in
   config = mkIf cfg.enable {
     home.packages = with pkgs; [
       jdk
-      my-jdt-language-server
+      jdt-language-server
     ];
   };
 }

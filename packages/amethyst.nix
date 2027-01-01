@@ -8,10 +8,10 @@
 with pkgs;
 stdenv.mkDerivation rec {
   pname = "Amethyst";
-  version = "0.21.2";
+  version = "0.25.1";
   src = fetchurl {
     url = "https://github.com/ianyh/Amethyst/releases/download/v${version}/Amethyst.zip";
-    sha256 = "sha256-pqUzcNUP8v3ls68BIzWXggXgUVe1wc/bN5BtXqKHXM4=";
+    sha256 = "sha256-qxopCkC7TTG/WJ90JGaDZgeJosmIEQqtxtfiwkp/eDU=";
   };
   buildInputs = [ unzip ];
   sourceRoot = "Amethyst.app";
@@ -20,4 +20,7 @@ stdenv.mkDerivation rec {
     mkdir -p "$out/Applications/${pname}.app"
     cp -pR * "$out/Applications/${pname}.app"
   '';
+
+  # Changing any file would break the signature.
+  dontFixup = true;
 }

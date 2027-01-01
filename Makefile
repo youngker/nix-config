@@ -17,7 +17,7 @@ define announce
 endef
 
 .PHONY: setup build switch linux/build linux/switch vm/install pc/install \
-	update shell check repair clean format
+	update shell check repair clean format size
 
 setup:
 ifeq (, $(shell which nix))
@@ -91,6 +91,10 @@ check:
 repair:
 	$(call announce,nix store verify --no-trust --repair --all)
 	@nix store verify --no-trust --repair --all
+
+# What takes up space in the running system, e.g. `make size N=50`.
+size:
+	@./scripts/size.sh $(N)
 
 clean:
 	$(call announce,nix-collect-garbage --delete-older-than 5d)

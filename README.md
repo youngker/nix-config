@@ -62,4 +62,5 @@ $ make update   # nix flake update
 $ make check    # nix flake check
 $ make format   # nix fmt
 $ make clean    # garbage collect
+$ make size     # largest packages, N=50 for more lines
 ```
