@@ -20,6 +20,8 @@
 
     dev = {
       haskell.enable = lib.mkForce false;
+      ocaml.enable = lib.mkForce false;
+      java.languageServer.enable = false;
     };
 
     graphic = {

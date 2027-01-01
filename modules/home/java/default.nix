@@ -15,12 +15,15 @@ in
       type = types.bool;
       default = false;
     };
+
+    languageServer.enable = mkOption {
+      type = types.bool;
+      default = true;
+      description = "Whether to install jdt-language-server, which brings its own JDK.";
+    };
   };
 
   config = mkIf cfg.enable {
-    home.packages = with pkgs; [
-      jdk
-      jdt-language-server
-    ];
+    home.packages = [ pkgs.jdk ] ++ optional cfg.languageServer.enable pkgs.jdt-language-server;
   };
 }
