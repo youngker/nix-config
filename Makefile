@@ -16,7 +16,7 @@ define announce
 	@printf "╰%s╯\n" "$(shell printf '%*s' $(WIDTH) '' | sed 's/ /─/g')"
 endef
 
-.PHONY: setup build switch linux/build linux/switch asahi/build asahi/switch \
+.PHONY: setup build switch linux/build linux/switch vm/install pc/install \
 	update shell check repair clean format
 
 setup:
@@ -69,14 +69,12 @@ linux/switch:
 	@nix ${NIXOPTS} build .#homeConfigurations.linux.activationPackage --show-trace
 	@./result/activate
 
-asahi/build:
-	$(call announce,nix build .#homeConfigurations.asahi.activationPackage)
-	@nix ${NIXOPTS} build .#homeConfigurations.asahi.activationPackage --show-trace
-
-asahi/switch:
-	$(call announce,./result/activate)
-	@nix ${NIXOPTS} build .#homeConfigurations.asahi.activationPackage --show-trace
-	@./result/activate
+# Install on a machine booted from the NixOS ISO. Both erase its disk.
+vm/install: HOST = nixos-aarch64
+pc/install: HOST = nixos-x86_64
+vm/install pc/install:
+	@./scripts/install.sh $(@D) "$(NIXADDR)" "$(HOST)" \
+		"$$(nix $(NIXOPTS) eval --raw .#lib.user.name)" $(DISK)
 
 update:
 	$(call announce,nix flake update)

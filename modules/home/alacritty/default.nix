@@ -38,6 +38,17 @@ in
       description = "Window opacity.";
     };
 
+    softwareRendering = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Whether to draw on the CPU on Linux. For virtual machines whose GPU
+        acceleration lacks what alacritty needs to show text. Programs started in the
+        terminal inherit this, because alacritty applies its `env` setting to
+        itself as well.
+      '';
+    };
+
     extraKeybinds = mkOption {
       type = types.listOf (types.attrsOf types.anything);
       default = [ ];
@@ -67,6 +78,15 @@ in
   config = mkIf cfg.enable {
     programs.alacritty = {
       enable = true;
+      package = mkIf cfg.softwareRendering (
+        pkgs.symlinkJoin {
+          name = "alacritty-software";
+          paths = [ pkgs.alacritty ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          postBuild = "wrapProgram $out/bin/alacritty --set LIBGL_ALWAYS_SOFTWARE 1";
+          inherit (pkgs.alacritty) meta version;
+        }
+      );
       settings = recursiveUpdate {
         env.TERM = "xterm-24bit";
         window = {

@@ -101,6 +101,16 @@ in
       '';
     };
 
+    softwareRendering = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Whether to draw on the CPU on Linux. For virtual machines whose GPU
+        acceleration lacks what ghostty needs, OpenGL 4.3. Programs started in the
+        terminal still use the GPU.
+      '';
+    };
+
     extraKeybinds = mkOption {
       type = types.listOf types.str;
       default = [ ];
@@ -126,17 +136,23 @@ in
       ghosttyBase = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
 
       ghosttyPkg =
-        if pkgs.stdenv.hostPlatform.isLinux && cfg.gtkImModule != null then
+        if pkgs.stdenv.hostPlatform.isLinux && (cfg.gtkImModule != null || cfg.softwareRendering) then
           pkgs.symlinkJoin {
             name = "ghostty-fcitx";
             paths = [ ghosttyBase ];
             nativeBuildInputs = [ pkgs.makeWrapper ];
-            postBuild = ''
-              # EWM serves input methods itself and needs the variable unset.
-              wrapProgram $out/bin/ghostty --run ${
-                escapeShellArg ''[ "$XDG_CURRENT_DESKTOP" = ewm ] || export GTK_IM_MODULE=${escapeShellArg cfg.gtkImModule}''
-              }
-            '';
+            postBuild =
+              optionalString (cfg.gtkImModule != null) ''
+                # EWM serves input methods itself and needs the variable unset.
+                wrapProgram $out/bin/ghostty --run ${escapeShellArg ''[ "$XDG_CURRENT_DESKTOP" = ewm ] || export GTK_IM_MODULE=${escapeShellArg cfg.gtkImModule}''}
+              ''
+              + optionalString cfg.softwareRendering ''
+                wrapProgram $out/bin/ghostty --set LIBGL_ALWAYS_SOFTWARE 1
+                # The services start the original program by its full path.
+                for service in $out/share/dbus-1/services/*.service $out/share/systemd/user/*.service; do
+                  sed -i 's|${ghosttyBase}/bin/ghostty|'"$out"'/bin/ghostty|' "$service"
+                done
+              '';
             inherit (ghosttyBase) meta;
           }
         else
@@ -149,6 +165,7 @@ in
         enableZshIntegration = true;
         settings = {
           macos-option-as-alt = mkIf isDarwin true;
+          env = mkIf cfg.softwareRendering "LIBGL_ALWAYS_SOFTWARE=0";
           # Font
           font-family = cfg.font.family;
           font-synthetic-style = true;

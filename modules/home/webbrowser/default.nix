@@ -11,16 +11,20 @@ let
 in
 {
   options.modules.apps.webbrowser = {
-    enable = mkOption {
-      type = types.bool;
-      default = false;
+    enable = mkEnableOption "web browsers";
+
+    packages = mkOption {
+      type = types.listOf types.package;
+      default = with pkgs; [
+        brave
+        firefox
+      ];
+      defaultText = literalExpression "[ pkgs.brave pkgs.firefox ]";
+      description = "Browsers to install.";
     };
   };
 
   config = mkIf cfg.enable {
-    home.packages = with pkgs; [
-      brave
-      firefox
-    ];
+    home.packages = cfg.packages;
   };
 }

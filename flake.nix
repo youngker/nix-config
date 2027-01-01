@@ -122,7 +122,6 @@
         };
         aarch64-linux = {
           nixos-aarch64 = self.nixosConfigurations.nixos-aarch64.config.system.build.toplevel;
-          home-asahi = self.homeConfigurations.asahi.activationPackage;
         };
         aarch64-darwin = {
           macos = self.darwinConfigurations.macos.system;
@@ -164,7 +163,7 @@
 
       lib.homeConfigurations = {
         darwin = mkHomeModule ./home/darwin.nix;
-        nixos-x86_64 = mkHomeModule ./home/linux.nix;
+        nixos-x86_64 = mkHomeModule ./home/x86_64.nix;
         nixos-aarch64 = mkHomeModule ./home/aarch64.nix;
         nixos-wsl = mkHomeModule ./home/wsl.nix;
       };
@@ -172,12 +171,7 @@
       homeConfigurations = {
         linux = mkHome {
           system = "x86_64-linux";
-          path = ./home/linux.nix;
-        };
-
-        asahi = mkHome {
-          system = "aarch64-linux";
-          path = ./home/asahi.nix;
+          path = ./home/x86_64.nix;
         };
       };
 

@@ -1,51 +1,33 @@
-{
-  inputs,
-  outputs,
-  pkgs,
-  ...
-}:
+{ lib, pkgs, ... }:
 
 {
-  imports = [ ./common.nix ];
-
-  home = {
-    homeDirectory = "/home/${outputs.lib.user.name}";
-  };
+  imports = [ ./linux.nix ];
 
   modules = {
     apps = {
-      qemu.enable = true;
-      vim.enable = true;
-      webbrowser.enable = true;
-      zathura.enable = true;
-    };
+      # The virtual GPU of UTM only offers OpenGL 2.1.
+      alacritty = {
+        font.family = "D2Coding";
+        softwareRendering = true;
+      };
+      ghostty.softwareRendering = true;
 
-    desktop = {
-      font.enable = true;
-      qt.enable = true;
-      rofi.enable = true;
-      xmobar.enable = true;
-      xmonad.enable = true;
-      xorg.enable = true;
+      # Too large for the VM, like the rest below. mkForce overrides the shared
+      # files imported above.
+      qemu.enable = lib.mkForce false;
+      webbrowser.packages = [ pkgs.firefox ];
     };
 
     dev = {
-      gdb.enable = true;
-      guile.enable = true;
+      haskell.enable = lib.mkForce false;
     };
 
     graphic = {
-      apps.enable = true;
+      apps.enable = false;
     };
 
     services = {
-      dunst.enable = true;
-      emacs.enable = true;
-    };
-
-    i18n.inputMethod = {
-      kime.enable = false;
-      fcitx5.enable = true;
+      spice-clipboard.enable = true;
     };
   };
 }

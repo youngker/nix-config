@@ -1,5 +1,6 @@
 {
   inputs,
+  lib,
   outputs,
   pkgs,
   ...
@@ -17,6 +18,10 @@
       emacs.enable = true;
     };
 
+    dev = {
+      haskell.enable = lib.mkForce false;
+    };
+
     desktop = {
       font = {
         enable = true;
@@ -29,6 +34,7 @@
       darwin-settings.enable = true;
       firefox.enable = true;
       rectangle.enable = true;
+      utm.enable = true;
     };
   };
 }
