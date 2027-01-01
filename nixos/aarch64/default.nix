@@ -19,6 +19,10 @@
   services.spice-vdagentd.enable = true;
   services.qemuGuest.enable = true;
 
+  # Runs programs made for other distributions. The eca server that Emacs
+  # downloads is only linked statically for x86_64.
+  programs.nix-ld.enable = true;
+
   modules = {
     # The host decides when to sleep.
     boot.systemd.suspendWhenIdle = false;
